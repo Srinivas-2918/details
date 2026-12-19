@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:file="http://www.mulesoft.org/schema/mule/file" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="0434c94a-a5db-48bc-a912-1987c97eb802" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="8477b954-fa2b-4a0d-b9f9-31512a781c17" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="Srinivas@299" />
+	</db:config>
+	<flow name="detailsFlow" doc:id="0cfd49d3-16aa-457c-850a-c947014c1450" >
+		<http:listener doc:name="Listener" doc:id="5fff2ba5-1c77-41da-a85d-130d2d0b8eda" config-ref="HTTP_Listener_config" path="/details"/>
+		<db:select doc:name="Select" doc:id="baca246e-c3ae-40a3-9a91-7efeea5ab6e5" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from srinivasdb.details]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="c97e4335-613f-4132-9e23-e19d6fe6f0a7" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<foreach doc:name="For Each" doc:id="18eacba4-ec96-48ce-8245-a0106a681a7d" >
+			<file:write doc:name="Write" doc:id="d1b01a9c-5bea-4614-a662-f5ec41f9aafd" path='#["C:\Users\Lenovo\Desktop\mule\output\\" ++ payload.ID ++ ".json"]'/>
+		</foreach>
+	</flow>
+	<flow name="detailsFlow1" doc:id="95a5a627-5ff9-4d43-a458-987c9efcf7cb" >
+		<http:listener doc:name="Listener" doc:id="346dfc32-008d-4a29-80fa-6a005af755ab" config-ref="HTTP_Listener_config" path="/inserts"/>
+		<db:insert doc:name="Insert" doc:id="4ed101b9-24dd-454a-858c-9684e62f1d05" config-ref="Database_Config">
+			<db:sql ><![CDATA[insert into srinivasdb.details(ID, name, age, city)
+values
+(9, 'hardik', 36, 'png'),
+(10, 'srinu', 24, 'bgm');
+
+
+
+
+]]></db:sql>
+		</db:insert>
+		<ee:transform doc:name="Transform Message" doc:id="4aaffc08-a270-42e7-95f1-d3d0832dbedc" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="detailsFlow2" doc:id="968c9ae9-165a-4650-8a81-f0543c9c560a" >
+		<http:listener doc:name="Listener" doc:id="1ccca39c-c48a-4a54-8961-f3b80b1e338b" config-ref="HTTP_Listener_config" path="/updates"/>
+		<db:update doc:name="Update" doc:id="0c31b12d-5ba5-4c18-9291-85274a2cc244" config-ref="Database_Config">
+			<db:sql ><![CDATA[UPDATE srinivasdb.details
+SET name = 'virat'
+WHERE ID = 1;]]></db:sql>
+		</db:update>
+		<ee:transform doc:name="Transform Message" doc:id="cca1075a-be66-4a44-bad8-2e27d6e8af45" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="detailsFlow3" doc:id="892c7fb8-b1a6-4c27-bf7b-89063490080f" >
+		<http:listener doc:name="Listener" doc:id="6dc33182-9c98-4397-87f4-90be3fe668e1" config-ref="HTTP_Listener_config" path="/deletes"/>
+		<db:delete doc:name="Delete" doc:id="381f59dd-21bc-4a39-9bc8-72f438148a14" config-ref="Database_Config">
+			<db:sql ><![CDATA[delete from srinivasdb.details
+where name IN('virat','dayana');]]></db:sql>
+		</db:delete>
+		<ee:transform doc:name="Transform Message" doc:id="99f77a2e-7df7-4c54-aeb5-4f89db3242b9" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
